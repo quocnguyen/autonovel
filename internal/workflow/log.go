@@ -21,3 +21,38 @@ func appendLine(path string, v any) {
 	defer f.Close()
 	_, _ = f.Write(append(data, '\n'))
 }
+
+// AppendEvent writes one audit event to the project's event log.
+func AppendEvent(projectPath string, ev map[string]any) {
+	logEvent(projectPath, ev)
+}
+
+// EventQuery filters the event log. Zero values mean "no filter".
+type EventQuery struct {
+	Limit int
+	Type  string
+	RunID string
+}
+
+// QueryEvents returns the most recent matching events (newest last).
+func QueryEvents(projectPath string, q EventQuery) []map[string]any {
+	limit := q.Limit
+	if limit <= 0 {
+		limit = 50
+	}
+	limit = min(limit, 500)
+	events, _ := ReadAgentEvents(projectPath, 1<<30, q.Type)
+	if q.RunID != "" {
+		var filtered []map[string]any
+		for _, ev := range events {
+			if id, _ := ev["runId"].(string); id == q.RunID {
+				filtered = append(filtered, ev)
+			}
+		}
+		events = filtered
+	}
+	if len(events) > limit {
+		events = events[len(events)-limit:]
+	}
+	return events
+}

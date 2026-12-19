@@ -1,19 +1,22 @@
-// Command autonovel is the Go port of NovelForge: a local, file-backed workflow
-// engine for long-form fiction.
+// Command autonovel is a local, file-backed workflow engine for long-form
+// fiction, and an MCP server for AI hosts. It is a Go port of NovelForge.
 package main
 
 import (
 	"fmt"
 	"os"
+
+	"github.com/quocnguyen/autonovel/internal/cli"
 )
 
-const version = "0.1.0-dev"
-
 func main() {
-	if len(os.Args) > 1 && os.Args[1] == "version" {
-		fmt.Println("autonovel", version)
-		return
+	cwd, err := os.Getwd()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
 	}
-	fmt.Fprintln(os.Stderr, "autonovel: no commands implemented yet (port in progress)")
-	os.Exit(2)
+	if err := cli.Run(os.Args[1:], cwd, os.Stdout); err != nil {
+		fmt.Fprintln(os.Stderr, err.Error())
+		os.Exit(1)
+	}
 }
