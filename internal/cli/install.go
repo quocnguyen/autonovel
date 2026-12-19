@@ -144,8 +144,10 @@ func installClaude(r InstallResult, binary string, printOnly bool) InstallResult
 		r.Message = "Print-only mode. Run the snippet below or invoke without --print-only to apply automatically."
 		return r
 	}
-	cmd := exec.Command("claude", "mcp", "add", "-s", "user",
-		"-e", "AUTONOVEL_WORKSPACE="+r.Workspace, r.Name, "--", binary, "mcp")
+	// The server name must come before -e: the CLI's -e flag is variadic and
+	// would otherwise swallow the name as an environment variable.
+	cmd := exec.Command("claude", "mcp", "add", r.Name, "-s", "user",
+		"-e", "AUTONOVEL_WORKSPACE="+r.Workspace, "--", binary, "mcp")
 	var out bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &out
 	if err := cmd.Run(); err == nil {
