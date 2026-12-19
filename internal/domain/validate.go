@@ -212,7 +212,7 @@ func ParseChapterReview(content string) (ChapterReview, error) {
 // self-contradictory (for example "clean" with failed checks). It is also run
 // by the workflow before a review is allowed to advance the chapter.
 func ChapterReviewGateRules(r ChapterReview) error {
-	failed := failedAcceptance(r.Acceptance)
+	failed := FailedAcceptance(r.Acceptance)
 	hasFailed := len(failed) > 0
 	hasIssues := len(r.Issues) > 0
 	missing := r.Acceptance.RequiredBeats.MissingBeats
@@ -231,9 +231,9 @@ func ChapterReviewGateRules(r ChapterReview) error {
 	return nil
 }
 
-// failedAcceptance lists the acceptance keys whose status is fail, in the
+// FailedAcceptance lists the acceptance keys whose status is fail, in the
 // order the TypeScript Object.entries() produced.
-func failedAcceptance(a ChapterAcceptanceGate) []string {
+func FailedAcceptance(a ChapterAcceptanceGate) []string {
 	checks := []struct {
 		name   string
 		status CheckStatus
