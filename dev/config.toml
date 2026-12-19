@@ -1,0 +1,4 @@
+# Development settings. Read by tooling; the Go binary itself takes flags/env.
+[dev]
+go_version = "1.27"
+test_packages = "./..."

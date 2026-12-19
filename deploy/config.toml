@@ -1,0 +1,4 @@
+# Deployment target. Keep "TODO" until a real host is chosen.
+[deploy]
+host = "TODO"
+install_dir = "TODO"
