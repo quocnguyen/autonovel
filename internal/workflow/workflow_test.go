@@ -28,11 +28,18 @@ func cleanReview(n int) string {
 
 func itoa(n int) string { return strconv.Itoa(n) }
 
-// seedToChapterGate runs a fresh project to the chapter_review gate for chapter 1.
+// seedToChapterGate runs a fresh one-chapter project to the chapter_review gate.
 func seedToChapterGate(t *testing.T) string {
 	t.Helper()
+	return seedProject(t, 1, 1)
+}
+
+// seedProject runs a project with the given whole-book size and per-run budget
+// to the chapter_review gate for chapter 1.
+func seedProject(t *testing.T, planned, perRun int) string {
+	t.Helper()
 	root := t.TempDir()
-	s, err := store.CreateProject(store.CreateProjectInput{WorkspaceRoot: root, Prompt: "a mystery", TargetChapters: 1, LengthPreset: domain.LengthShort, PlannedTotalChapters: 1})
+	s, err := store.CreateProject(store.CreateProjectInput{WorkspaceRoot: root, Prompt: "a mystery", TargetChapters: 1, LengthPreset: domain.LengthShort, PlannedTotalChapters: planned, ChaptersPerRun: perRun})
 	if err != nil {
 		t.Fatal(err)
 	}
